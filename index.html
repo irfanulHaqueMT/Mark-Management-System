@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Mark Management System — Official Marksheet &amp; PDF Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+  <!-- jsPDF & jsPDF-AutoTable for A4 Portrait & Multi-page A4 Landscape PDF Generation -->
+  <script
+    src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
+    integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA=="
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+    defer
+  ></script>
+  <script
+    src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"
+    integrity="sha512-PRJxIx+FR3gPzyBBl9cPt62DD7owFXVcfYv0CRNFAcLZeEYfht/PpPNTKHicPs+hQlULFhH2tTWdoxnd1UGu1g=="
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+    defer
+  ></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container no-print" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop hidden no-print" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Left Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar no-print" aria-label="Main Navigation">
+      <div class="sidebar-brand">
+        <div class="sidebar-logo-wrap">
+          <img id="sidebar-school-logo" src="assets/logo.png" alt="School Logo" />
+        </div>
+        <div class="sidebar-brand-text">
+          <strong id="sidebar-school-name">AL MADRASATHUL ISLAHIYYA EDAVANNA</strong>
+          <span>Mark Management System</span>
+        </div>
+        <button type="button" id="sidebar-close-btn" class="sidebar-close-btn" aria-label="Close navigation">&times;</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" data-nav="dashboard">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="9" rx="1" />
+            <rect x="14" y="3" width="7" height="5" rx="1" />
+            <rect x="14" y="12" width="7" height="9" rx="1" />
+            <rect x="3" y="16" width="7" height="5" rx="1" />
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="add-student">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="8.5" cy="7" r="4" />
+            <line x1="20" y1="8" x2="20" y2="14" />
+            <line x1="23" y1="11" x2="17" y2="11" />
+          </svg>
+          <span>Add Student</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="manage-classes">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+          </svg>
+          <span>Manage Classes</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="student-records">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          <span>Student Records</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="settings">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z" />
+          </svg>
+          <span>Settings</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="backup">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <span>Backup &amp; Restore</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="storage-badge">
+          <span class="status-dot"></span>
+          <span>Local Storage Active</span>
+        </div>
+        <small id="sidebar-record-summary">0 student records</small>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Wrapper -->
+    <div class="workspace-wrapper">
+      <!-- Top Navigation Bar -->
+      <header class="topbar no-print">
+        <div class="topbar-left">
+          <button type="button" id="mobile-nav-toggle" class="icon-btn mobile-only" aria-label="Open navigation menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <div>
+            <h1 id="topbar-title">Dashboard</h1>
+            <p id="topbar-subtitle">Overview of school classes, students, and recent results</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="year-pill" id="topbar-year-pill">AY 2026-2027</span>
+          <button type="button" id="topbar-add-btn" class="btn btn-primary btn-sm">
+            + Add Student
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Dynamic Views -->
+      <main class="content-area">
+        <!-- ==============================================================
+             VIEW 1: DASHBOARD
+             ============================================================== -->
+        <section id="view-dashboard" class="page-view">
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-navy" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              </div>
+              <div>
+                <span class="stat-label">Total Students</span>
+                <strong class="stat-value" id="dash-total-students">0</strong>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                </svg>
+              </div>
+              <div>
+                <span class="stat-label">Total Classes</span>
+                <strong class="stat-value" id="dash-total-classes">0</strong>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-indigo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                  <polyline points="2 17 12 22 22 17" />
+                  <polyline points="2 12 12 17 22 12" />
+                </svg>
+              </div>
+              <div>
+                <span class="stat-label">Total Subjects</span>
+                <strong class="stat-value" id="dash-total-subjects">0</strong>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-green" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+              </div>
+              <div>
+                <span class="stat-label">Pass Rate</span>
+                <strong class="stat-value" id="dash-pass-rate">0%</strong>
+              </div>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Class-wise Student Count</h2>
+                  <p class="card-subtitle">Click a class to open its marksheet spreadsheet</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-xs" data-nav-jump="manage-classes">
+                  View All Classes
+                </button>
+              </div>
+              <div class="card-body">
+                <div id="dash-class-counts" class="class-count-list">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+            </section>
+
+            <div class="dashboard-right-stack">
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Recently Added Students</h2>
+                    <p class="card-subtitle">Latest saved mark records in Local Storage</p>
+                  </div>
+                  <button type="button" class="btn btn-ghost btn-xs" data-nav-jump="student-records">
+                    All Records
+                  </button>
+                </div>
+                <div class="card-body">
+                  <div id="dash-recent-students" class="recent-students-list">
+                    <!-- Populated dynamically -->
+                  </div>
+                </div>
+              </section>
+
+              <!-- Compact Malayalam User Guide Card (Right Column Bottom) -->
+              <section class="card instructions-card" aria-labelledby="ml-guide-heading">
+                <div class="card-header instructions-header">
+                  <div class="instructions-title-wrap">
+                    <span class="instructions-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                        <line x1="12" y1="17" x2="12.01" y2="17" />
+                      </svg>
+                    </span>
+                    <div>
+                      <h2 id="ml-guide-heading" lang="ml">ഉപയോഗിക്കേണ്ട വിധം</h2>
+                      <p class="card-subtitle" lang="ml">ലളിതമായ 6 ഘട്ടങ്ങൾ</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    id="toggle-guide-btn"
+                    class="btn btn-guide-toggle btn-xs"
+                    aria-expanded="true"
+                    aria-controls="dash-guide-body"
+                  >
+                    Hide
+                  </button>
+                </div>
+                <div id="dash-guide-body" class="card-body instructions-body" lang="ml">
+                  <ol class="guide-timeline">
+                    <li class="guide-step">
+                      <span class="guide-num">1</span>
+                      <div class="guide-content">
+                        <h3>സ്കൂൾ &amp; ഗ്രേഡിംഗ് ക്രമീകരണം</h3>
+                        <p><strong>Settings</strong>-ൽ സ്കൂൾ പേര്, ലോഗോ, പാസ് മാർക്ക്, ഗ്രേഡ് എന്നിവ സേവ് ചെയ്യുക.</p>
+                      </div>
+                    </li>
+                    <li class="guide-step">
+                      <span class="guide-num">2</span>
+                      <div class="guide-content">
+                        <h3>ക്ലാസ്സ് വിഷയങ്ങൾ ചേർക്കുക</h3>
+                        <p><strong>Manage Classes → Subjects</strong> വഴി ഓരോ ക്ലാസ്സിലെയും വിഷയങ്ങളും പരമാവധി മാർക്കും (<strong>Max Exam, Max CE</strong>) ഒരിക്കൽ ചേർക്കുക.</p>
+                      </div>
+                    </li>
+                    <li class="guide-step">
+                      <span class="guide-num">3</span>
+                      <div class="guide-content">
+                        <h3>വിദ്യാർത്ഥികളെ ചേർക്കുക</h3>
+                        <p><strong>Add Student</strong>-ൽ പേരും രജിസ്റ്റർ നമ്പറും നൽകി <strong>Class</strong> തിരഞ്ഞെടുക്കുമ്പോൾ വിഷയങ്ങൾ തനിയെ വരും; മാർക്കുകൾ നൽകുക.</p>
+                      </div>
+                    </li>
+                    <li class="guide-step">
+                      <span class="guide-num">4</span>
+                      <div class="guide-content">
+                        <h3>ഹാജരാകാത്തവർ (Absent - AB)</h3>
+                        <p>പരീക്ഷയ്ക്ക് ഹാജരാകാത്ത വിഷയത്തിൽ <strong>AB</strong> ടിക്ക് ചെയ്യുക; ആ വിഷയം <strong>Fail</strong> ആകും (CE മാർക്ക് ചേർക്കാം).</p>
+                      </div>
+                    </li>
+                    <li class="guide-step">
+                      <span class="guide-num">5</span>
+                      <div class="guide-content">
+                        <h3>മാർക്ക്ഷീറ്റ് &amp; PDF ഡൗൺലോഡ്</h3>
+                        <p>ക്ലാസ്സ് തുറന്ന് <strong>Reg. No.</strong> ക്രമത്തിൽ ഫലം കാണുക; ക്ലാസ്സ് PDF അല്ലെങ്കിൽ വ്യക്തിഗത PDF ഡൗൺലോഡ് ചെയ്യാം.</p>
+                      </div>
+                    </li>
+                    <li class="guide-step">
+                      <span class="guide-num">6</span>
+                      <div class="guide-content">
+                        <h3>ബാക്കപ്പ് സൂക്ഷിക്കുക</h3>
+                        <p>വിവരങ്ങൾ നഷ്ടപ്പെടാതിരിക്കാൻ <strong>Backup &amp; Restore</strong>-ൽ നിന്ന് JSON ബാക്കപ്പ് ഡൗൺലോഡ് ചെയ്യുക.</p>
+                      </div>
+                    </li>
+                  </ol>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================================
+             VIEW 2: ADD / EDIT STUDENT
+             ============================================================== -->
+        <section id="view-add-student" class="page-view hidden">
+          <div id="edit-mode-banner" class="info-banner hidden">
+            <div>
+              <strong>Editing Student Record:</strong>
+              <span id="edit-mode-student-label"></span>
+            </div>
+            <button type="button" id="cancel-edit-btn" class="btn btn-outline btn-xs">
+              Cancel Edit
+            </button>
+          </div>
+
+          <div id="form-validation-banner" class="alert-banner hidden" role="alert">
+            <div class="alert-icon">!</div>
+            <div class="alert-content">
+              <strong>Please correct the following errors:</strong>
+              <ul id="form-validation-list"></ul>
+            </div>
+            <button type="button" id="dismiss-form-banner-btn" class="alert-close" aria-label="Dismiss alert">&times;</button>
+          </div>
+
+          <form id="student-form" novalidate>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Student &amp; Examination Information</h2>
+                  <p class="card-subtitle">Required details for class grouping and report cards</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="stu-name">Student Name <span class="required">*</span></label>
+                    <input type="text" id="stu-name" placeholder="e.g., Aarav Sharma" maxlength="100" required />
+                    <span class="field-error" id="err-stu-name"></span>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="stu-reg">Admission / Register Number <span class="required">*</span></label>
+                    <input type="text" id="stu-reg" placeholder="e.g., REG-2026-001" maxlength="40" required />
+                    <span class="field-error" id="err-stu-reg"></span>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="stu-class">Class <span class="required">*</span></label>
+                    <select id="stu-class" required>
+                      <!-- Populated dynamically from state.classes -->
+                    </select>
+                    <span class="field-error" id="err-stu-class"></span>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="stu-division">Division <span class="optional">(Optional)</span></label>
+                    <select id="stu-division">
+                      <option value="">Select Division (Optional)</option>
+                      <option value="A">A</option>
+                      <option value="B">B</option>
+                      <option value="C">C</option>
+                      <option value="D">D</option>
+                      <option value="E">E</option>
+                      <option value="F">F</option>
+                    </select>
+                    <span class="field-error" id="err-stu-division"></span>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="stu-year">Academic Year <span class="required">*</span></label>
+                    <input type="text" id="stu-year" placeholder="e.g., 2026-2027" maxlength="20" required />
+                    <span class="field-error" id="err-stu-year"></span>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="stu-exam-name">Examination Name <span class="required">*</span></label>
+                    <input
+                      type="text"
+                      id="stu-exam-name"
+                      list="exam-suggestions"
+                      placeholder="e.g., Final Examination"
+                      maxlength="80"
+                      required
+                    />
+                    <datalist id="exam-suggestions">
+                      <option value="First Term Examination"></option>
+                      <option value="Mid Term Examination"></option>
+                      <option value="Second Term Examination"></option>
+                      <option value="Final Examination"></option>
+                      <option value="Annual Examination"></option>
+                    </datalist>
+                    <span class="field-error" id="err-stu-exam-name"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Subject Marks Entry</h2>
+                  <p class="card-subtitle">
+                    Select a class above to auto-load its subjects (<span id="form-subject-count">0</span> subjects)
+                  </p>
+                </div>
+                <div class="card-actions-inline">
+                  <button type="button" id="form-config-class-subjects-btn" class="btn btn-outline btn-sm hidden">
+                    Configure Class Subjects
+                  </button>
+                  <button type="button" id="add-subject-row-btn" class="btn btn-primary btn-sm">
+                    + Add Subject
+                  </button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div id="class-subjects-hint" class="class-subjects-hint hidden"></div>
+                <div class="subject-entry-head" aria-hidden="true">
+                  <span>#</span>
+                  <span>Subject Name</span>
+                  <span>Max Exam</span>
+                  <span>Exam Obt.</span>
+                  <span>Max CE</span>
+                  <span>CE Obt.</span>
+                  <span>Exam AB</span>
+                  <span>% / Status</span>
+                  <span>Del</span>
+                </div>
+                <div id="form-subjects-container" class="form-subjects-container">
+                  <!-- Dynamic rows -->
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-body">
+                <div class="live-calc-strip">
+                  <div class="calc-item">
+                    <span>Total Max Marks</span>
+                    <strong id="calc-total-max">0</strong>
+                  </div>
+                  <div class="calc-item">
+                    <span>Total Obtained</span>
+                    <strong id="calc-total-obt">0</strong>
+                  </div>
+                  <div class="calc-item">
+                    <span>Overall Percentage</span>
+                    <strong id="calc-percentage">0.00%</strong>
+                  </div>
+                  <div class="calc-item">
+                    <span>Grade</span>
+                    <strong id="calc-grade">—</strong>
+                  </div>
+                  <div class="calc-item">
+                    <span>Result Status</span>
+                    <span id="calc-result" class="status-pill status-neutral">PENDING</span>
+                  </div>
+                </div>
+
+                <div class="form-actions-bar">
+                  <button type="button" id="reset-student-form-btn" class="btn btn-outline">
+                    Reset Form
+                  </button>
+                  <button type="submit" id="save-student-btn" class="btn btn-primary">
+                    Save Student
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- ==============================================================
+             VIEW 3: MANAGE CLASSES
+             ============================================================== -->
+        <section id="view-manage-classes" class="page-view hidden">
+          <div class="section-toolbar">
+            <div>
+              <h2>All Classes</h2>
+              <p class="card-subtitle">Select a class to view its spreadsheet marksheet or add a new class</p>
+            </div>
+            <button type="button" id="open-add-class-btn" class="btn btn-primary btn-sm">
+              + Add Class
+            </button>
+          </div>
+
+          <div id="classes-grid" class="classes-grid">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+
+        <!-- ==============================================================
+             VIEW 4: CLASS-WISE STUDENT MARK SHEET (SPREADSHEET VIEW)
+             ============================================================== -->
+        <section id="view-class-marksheet" class="page-view hidden">
+          <div class="marksheet-top-bar">
+            <div class="marksheet-title-wrap">
+              <button type="button" id="back-to-classes-btn" class="btn btn-outline btn-sm">
+                &larr; Manage Classes
+              </button>
+              <div>
+                <h2 id="sheet-class-heading">Class Marksheet</h2>
+                <p id="sheet-class-subheading" class="card-subtitle"></p>
+              </div>
+            </div>
+            <div class="marksheet-top-actions">
+              <button type="button" id="sheet-config-subjects-btn" class="btn btn-outline btn-sm">
+                Class Subjects
+              </button>
+              <button type="button" id="sheet-add-student-btn" class="btn btn-outline btn-sm">
+                + Add Student to Class
+              </button>
+              <button type="button" id="download-class-pdf-btn" class="btn btn-primary btn-sm">
+                Download Complete Class Marksheet PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="card filter-card">
+            <div class="card-body">
+              <div class="filters-grid">
+                <div class="form-group">
+                  <label for="filter-division">Division</label>
+                  <select id="filter-division"></select>
+                </div>
+                <div class="form-group">
+                  <label for="filter-year">Academic Year</label>
+                  <select id="filter-year"></select>
+                </div>
+                <div class="form-group">
+                  <label for="filter-exam">Examination</label>
+                  <select id="filter-exam"></select>
+                </div>
+                <div class="form-group">
+                  <label for="filter-result">Result</label>
+                  <select id="filter-result">
+                    <option value="ALL">All Results</option>
+                    <option value="Pass">Pass Only</option>
+                    <option value="Fail">Fail Only</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="filter-search">Search Student</label>
+                  <input type="text" id="filter-search" placeholder="Name or Register No..." />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 id="spreadsheet-context-label">Spreadsheet Marksheet</h3>
+                <p class="card-subtitle" id="spreadsheet-count-label">0 students displayed</p>
+              </div>
+            </div>
+            <div class="spreadsheet-scroll">
+              <table class="spreadsheet-table" id="class-spreadsheet-table">
+                <thead id="spreadsheet-thead"></thead>
+                <tbody id="spreadsheet-tbody"></tbody>
+              </table>
+            </div>
+            <div id="spreadsheet-empty" class="empty-state hidden">
+              <p>No student records match the selected class and filters.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================================
+             VIEW 5: INDIVIDUAL STUDENT RESULT
+             ============================================================== -->
+        <section id="view-student-result" class="page-view hidden">
+          <div class="result-toolbar no-print">
+            <button type="button" id="result-back-btn" class="btn btn-outline btn-sm">
+              &larr; Back to Class Marksheet
+            </button>
+            <div class="result-toolbar-actions">
+              <button type="button" id="result-edit-btn" class="btn btn-outline btn-sm">Edit Student Details</button>
+              <button type="button" id="result-delete-btn" class="btn btn-danger-outline btn-sm">Delete Student</button>
+              <button type="button" id="result-print-btn" class="btn btn-outline btn-sm">Print Individual Marklist</button>
+              <button type="button" id="result-pdf-btn" class="btn btn-primary btn-sm">Download Individual PDF</button>
+            </div>
+          </div>
+
+          <article id="individual-report-card" class="official-report-card">
+            <div class="report-border-frame">
+              <header class="report-header">
+                <div id="rep-logo-wrap" class="report-logo-wrap">
+                  <img id="rep-logo-img" src="assets/logo.png" alt="School Logo" />
+                </div>
+                <div class="report-school-meta">
+                  <h2 id="rep-school-name">School Name</h2>
+                  <p id="rep-school-address">School Address</p>
+                  <p id="rep-school-contact" class="report-contact"></p>
+                </div>
+              </header>
+
+              <div class="report-banner">
+                <span>OFFICIAL STATEMENT OF MARKS</span>
+              </div>
+
+              <section class="report-student-info" aria-label="Student Information">
+                <div><span>Student Name</span><strong id="rep-stu-name">—</strong></div>
+                <div><span>Register Number</span><strong id="rep-stu-reg">—</strong></div>
+                <div><span>Class</span><strong id="rep-stu-class">—</strong></div>
+                <div><span>Division</span><strong id="rep-stu-division">—</strong></div>
+                <div><span>Academic Year</span><strong id="rep-stu-year">—</strong></div>
+                <div><span>Examination Name</span><strong id="rep-stu-exam">—</strong></div>
+              </section>
+
+              <div class="report-table-scroll">
+                <table class="report-marks-table">
+                  <thead>
+                    <tr>
+                      <th>Sl No</th>
+                      <th>Subject</th>
+                      <th class="num">Exam Max</th>
+                      <th class="num">Exam (TE)</th>
+                      <th class="num">CE Max</th>
+                      <th class="num">CE Marks</th>
+                      <th class="num">Total</th>
+                      <th class="num">%</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rep-marks-tbody"></tbody>
+                  <tfoot>
+                    <tr>
+                      <td colspan="2">Total</td>
+                      <td class="num" id="rep-table-exam-max">0</td>
+                      <td class="num" id="rep-table-exam-obt">0</td>
+                      <td class="num" id="rep-table-ce-max">0</td>
+                      <td class="num" id="rep-table-ce-obt">0</td>
+                      <td class="num" id="rep-table-total">0</td>
+                      <td class="num" id="rep-table-pct">0%</td>
+                      <td id="rep-table-status"></td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+
+              <section class="report-summary-grid" aria-label="Result Summary">
+                <div class="rep-sum-box">
+                  <span>Total Maximum Marks</span>
+                  <strong id="rep-sum-max">0</strong>
+                </div>
+                <div class="rep-sum-box">
+                  <span>Total Marks Obtained</span>
+                  <strong id="rep-sum-obt">0</strong>
+                </div>
+                <div class="rep-sum-box">
+                  <span>Overall Percentage</span>
+                  <strong id="rep-sum-pct">0%</strong>
+                </div>
+                <div class="rep-sum-box">
+                  <span>Overall Grade</span>
+                  <strong id="rep-sum-grade">—</strong>
+                </div>
+                <div class="rep-sum-box">
+                  <span>Pass / Fail Status</span>
+                  <strong id="rep-sum-result">—</strong>
+                </div>
+              </section>
+
+              <footer class="report-footer">
+                <div class="rep-sign-col">
+                  <div class="rep-sign-line"></div>
+                  <span>Class Teacher's Signature</span>
+                </div>
+                <div class="rep-date-col">
+                  <strong id="rep-exam-date">—</strong>
+                  <span>Date</span>
+                </div>
+                <div class="rep-sign-col">
+                  <div class="rep-sign-line"></div>
+                  <strong id="rep-principal-name" class="rep-principal-label"></strong>
+                  <span>Principal's Signature</span>
+                </div>
+              </footer>
+            </div>
+          </article>
+        </section>
+
+        <!-- ==============================================================
+             VIEW 6: STUDENT RECORDS (GLOBAL DIRECTORY)
+             ============================================================== -->
+        <section id="view-student-records" class="page-view hidden">
+          <div class="card filter-card">
+            <div class="card-body">
+              <div class="filters-grid">
+                <div class="form-group">
+                  <label for="rec-search">Search Student</label>
+                  <input type="text" id="rec-search" placeholder="Name or Register Number..." />
+                </div>
+                <div class="form-group">
+                  <label for="rec-filter-class">Class</label>
+                  <select id="rec-filter-class"></select>
+                </div>
+                <div class="form-group">
+                  <label for="rec-filter-division">Division</label>
+                  <select id="rec-filter-division">
+                    <option value="ALL">All Divisions</option>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                    <option value="E">E</option>
+                    <option value="F">F</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="rec-filter-result">Result</label>
+                  <select id="rec-filter-result">
+                    <option value="ALL">All Results</option>
+                    <option value="Pass">Pass</option>
+                    <option value="Fail">Fail</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>All Saved Student Records</h2>
+                <p class="card-subtitle" id="records-count-label">0 students</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" data-nav-jump="add-student">
+                + Add Student
+              </button>
+            </div>
+            <div class="spreadsheet-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Student Name</th>
+                    <th>Register No</th>
+                    <th>Class &amp; Div</th>
+                    <th>Academic Year</th>
+                    <th>Examination</th>
+                    <th class="num">Total</th>
+                    <th class="num">%</th>
+                    <th>Grade</th>
+                    <th>Result</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="records-tbody"></tbody>
+              </table>
+            </div>
+            <div id="records-empty" class="empty-state hidden">
+              <p>No student records found. Add a student or adjust your search filters.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================================
+             VIEW 7: SETTINGS
+             ============================================================== -->
+        <section id="view-settings" class="page-view hidden">
+          <form id="settings-form" novalidate>
+            <div class="settings-grid">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>School Information</h2>
+                    <p class="card-subtitle">Automatically included in all marklists and PDF reports</p>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <div class="form-grid">
+                    <div class="form-group form-group-full">
+                      <label for="set-school-name">School Name <span class="required">*</span></label>
+                      <input type="text" id="set-school-name" required maxlength="120" />
+                    </div>
+                    <div class="form-group form-group-full">
+                      <label for="set-school-address">School Address <span class="optional">(Optional)</span></label>
+                      <input type="text" id="set-school-address" maxlength="180" placeholder="Enter school address (optional)" />
+                    </div>
+                    <div class="form-group">
+                      <label for="set-school-contact">Contact Information</label>
+                      <input type="text" id="set-school-contact" maxlength="120" placeholder="Phone / Email / Website" />
+                    </div>
+                    <div class="form-group">
+                      <label for="set-principal-name">Principal Name</label>
+                      <input type="text" id="set-principal-name" maxlength="80" placeholder="Principal's full name" />
+                    </div>
+                    <div class="form-group">
+                      <label for="set-academic-year">Default Academic Year <span class="required">*</span></label>
+                      <input type="text" id="set-academic-year" required maxlength="20" placeholder="e.g., 2026-2027" />
+                    </div>
+                    <div class="form-group form-group-full">
+                      <label for="set-logo-input">School Logo Upload <span class="optional">(Optional)</span></label>
+                      <div class="logo-upload-row">
+                        <div class="logo-preview-box">
+                          <img id="set-logo-preview" src="assets/logo.png" alt="School Logo" />
+                        </div>
+                        <div class="logo-upload-actions">
+                          <label for="set-logo-input" class="btn btn-outline btn-sm upload-btn-label">Upload New Logo</label>
+                          <input type="file" id="set-logo-input" accept="image/png, image/jpeg, image/webp, image/svg+xml" class="sr-only" />
+                          <button type="button" id="set-reset-logo-btn" class="btn btn-ghost btn-sm">Use Default Crest</button>
+                          <button type="button" id="set-remove-logo-btn" class="btn btn-ghost btn-sm text-danger">Remove Logo</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Grading System &amp; Pass Criteria</h2>
+                    <p class="card-subtitle">Saving recalculates all stored student results automatically</p>
+                  </div>
+                  <button type="button" id="restore-default-grading-btn" class="btn btn-ghost btn-xs">
+                    Restore Defaults
+                  </button>
+                </div>
+                <div class="card-body">
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label for="set-pass-mark">Overall Pass Mark (%)</label>
+                      <input type="number" id="set-pass-mark" min="1" max="100" step="0.5" value="40" />
+                    </div>
+                    <div class="form-group">
+                      <label for="set-min-subject-mark">Minimum Subject Pass (%)</label>
+                      <input type="number" id="set-min-subject-mark" min="0" max="100" step="0.5" value="40" />
+                    </div>
+                    <div class="form-group form-group-full">
+                      <label class="checkbox-row" for="set-enforce-subject-pass">
+                        <input type="checkbox" id="set-enforce-subject-pass" checked />
+                        <span>Fail student if any subject is below the minimum subject passing percentage</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <table class="grading-table">
+                    <thead>
+                      <tr>
+                        <th>Grade</th>
+                        <th>Minimum %</th>
+                        <th>Range</th>
+                      </tr>
+                    </thead>
+                    <tbody id="settings-grading-tbody"></tbody>
+                  </table>
+                  <span class="field-error" id="err-settings-grading"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-save-bar">
+              <button type="submit" class="btn btn-primary">Save Settings &amp; Recalculate Records</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ==============================================================
+             VIEW 8: BACKUP & RESTORE
+             ============================================================== -->
+        <section id="view-backup" class="page-view hidden">
+          <div class="backup-grid">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Export JSON Backup</h2>
+                  <p class="card-subtitle">Download all classes, student records, and school settings</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <p class="muted-copy" id="backup-stats-copy">
+                  Currently storing 0 student(s) and 12 class(es) in browser Local Storage.
+                </p>
+                <div class="card-actions-row">
+                  <button type="button" id="export-backup-btn" class="btn btn-primary">
+                    Download JSON Backup
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Restore from Backup</h2>
+                  <p class="card-subtitle">Import a previously exported JSON backup file</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="form-group">
+                  <label for="import-backup-file">Select Backup JSON File</label>
+                  <input type="file" id="import-backup-file" accept=".json,application/json" />
+                </div>
+                <div class="form-group">
+                  <label for="import-mode-select">Restore Mode</label>
+                  <select id="import-mode-select">
+                    <option value="merge">Merge (Skip duplicate students, keep existing data)</option>
+                    <option value="replace">Replace All (Overwrite current Local Storage data)</option>
+                  </select>
+                </div>
+                <div class="card-actions-row">
+                  <button type="button" id="import-backup-btn" class="btn btn-outline">
+                    Validate &amp; Restore Backup
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <article class="card backup-tools-card">
+              <div class="card-header">
+                <div>
+                  <h2>Quick Testing &amp; Maintenance</h2>
+                  <p class="card-subtitle">Populate sample classes/students or reset stored records</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <p class="muted-copy">
+                  Need sample records to evaluate class spreadsheets and multi-page PDF exports? Load demo records or clear all student data safely.
+                </p>
+                <div class="card-actions-row">
+                  <button type="button" id="load-demo-data-btn" class="btn btn-outline">
+                    Load Demo Students
+                  </button>
+                  <button type="button" id="clear-all-students-btn" class="btn btn-danger-outline">
+                    Delete All Student Records
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add Class Modal -->
+  <div id="add-class-modal" class="modal-overlay hidden no-print" role="dialog" aria-modal="true" aria-labelledby="add-class-title">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h2 id="add-class-title">Add New Class</h2>
+        <button type="button" class="modal-close" data-close-modal="add-class-modal" aria-label="Close">&times;</button>
+      </div>
+      <form id="add-class-form" novalidate>
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="new-class-name">Class Name <span class="required">*</span></label>
+            <input type="text" id="new-class-name" placeholder="e.g., Class 10 or Grade 12 Science" maxlength="40" required />
+            <span class="field-error" id="err-new-class-name"></span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="add-class-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Class</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Configure Class Subjects Modal -->
+  <div id="class-subjects-modal" class="modal-overlay hidden no-print" role="dialog" aria-modal="true" aria-labelledby="class-subjects-modal-title">
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <div>
+          <h2 id="class-subjects-modal-title">Configure Class Subjects</h2>
+          <p class="modal-subtitle">Subjects saved here will auto-load whenever you add a student to this class.</p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="class-subjects-modal" aria-label="Close">&times;</button>
+      </div>
+      <form id="class-subjects-form" novalidate>
+        <div class="modal-body modal-scroll-body">
+          <div class="template-modal-toolbar">
+            <span class="card-subtitle" id="class-subjects-modal-count">0 subjects configured</span>
+            <button type="button" id="add-template-subject-btn" class="btn btn-primary btn-xs">
+              + Add Subject
+            </button>
+          </div>
+          <div class="template-head-row" aria-hidden="true">
+            <span>#</span>
+            <span>Subject Name</span>
+            <span>Max Exam</span>
+            <span>Max CE</span>
+            <span>Del</span>
+          </div>
+          <div id="class-subjects-list" class="template-subjects-list"></div>
+          <span class="field-error" id="err-class-subjects"></span>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="class-subjects-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Class Subjects</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="modal-overlay hidden no-print" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h2 id="confirm-title">Confirm Action</h2>
+        <button type="button" class="modal-close" data-close-modal="confirm-modal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="confirm-modal">Cancel</button>
+        <button type="button" id="confirm-ok-btn" class="btn btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
