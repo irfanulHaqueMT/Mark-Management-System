@@ -2227,6 +2227,11 @@
       return;
     }
 
+    const reportCardEl = document.getElementById('individual-report-card');
+    if (reportCardEl) {
+      reportCardEl.classList.toggle('compact-report', stu.subjects.length > 10);
+    }
+
     const s = appData.settings;
     if (s.schoolLogo) {
       dom.repLogoImg.src = s.schoolLogo;
@@ -2689,8 +2694,8 @@
     drawPair(col1X, y + 19.5, 'Examination', student.examName);
     drawPair(col2X, y + 19.5, 'Report Date', formatDisplayDate(getTodayISO()));
 
-    // Subject Marks Table (Exam TE + CE separated)
-    y += 30;
+    // Subject Marks Table (Exam TE + CE separated, auto-scaled to fit strictly on 1 A4 Portrait page)
+    y += 28;
     const bodyRows = student.subjects.map((sub, idx) => {
       const hasCe = sub.ceMaxMarks > 0 || sub.ceObtainedMarks > 0;
       const subObt = sub.subjectObtainedMarks !== undefined ? sub.subjectObtainedMarks : sub.obtainedMarks + (sub.ceObtainedMarks || 0);
@@ -2725,15 +2730,32 @@
       student.result
     ]);
 
+    // Reserve bottom 58mm on Page 1 for Result Summary (15mm) + Date + Signatures + Border margin
+    const availableTableH = Math.max(40, pageH - 58 - y);
+    const totalTableRows = bodyRows.length + 1;
+    const targetRowH = availableTableH / totalTableRows;
+    let tblFontSize = 8.4;
+    let tblPad = 2.4;
+    if (totalTableRows > 22) {
+      tblFontSize = Math.max(5.4, Math.min(6.8, targetRowH * 1.12));
+      tblPad = 0.65;
+    } else if (totalTableRows > 15) {
+      tblFontSize = 7.0;
+      tblPad = 1.05;
+    } else if (totalTableRows > 10) {
+      tblFontSize = 7.8;
+      tblPad = 1.6;
+    }
+
     doc.autoTable({
       head: [['Sl', 'Subject', 'Exam Max', 'Exam (TE)', 'CE Max', 'CE', 'Total', '%', 'Status']],
       body: bodyRows,
       startY: y,
-      margin: { left: margin, right: margin, bottom: 38 },
+      margin: { left: margin, right: margin, bottom: 12 },
       theme: 'grid',
       styles: {
-        fontSize: 8.2,
-        cellPadding: 2.3,
+        fontSize: tblFontSize,
+        cellPadding: tblPad,
         lineColor: [148, 163, 184],
         lineWidth: 0.25,
         textColor: [15, 23, 42]
@@ -2776,12 +2798,15 @@
       }
     });
 
-    // Result Summary Strip
-    let sumY = (doc.lastAutoTable ? doc.lastAutoTable.finalY : y + 40) + 8;
-    if (sumY > pageH - 52) {
-      doc.addPage();
-      sumY = 22;
+    // Enforce strictly 1 page for Individual Student Result PDF
+    while (doc.internal.getNumberOfPages() > 1) {
+      doc.deletePage(doc.internal.getNumberOfPages());
     }
+    doc.setPage(1);
+
+    // Result Summary Strip (clamped cleanly inside Page 1)
+    const tableEndY = doc.lastAutoTable ? doc.lastAutoTable.finalY : y + 40;
+    const sumY = Math.min(tableEndY + 6, pageH - 54);
 
     const boxW = (pageW - margin * 2) / 5;
     const summaryCells = [
@@ -2796,49 +2821,60 @@
       const bx = margin + i * boxW;
       doc.setFillColor(248, 250, 252);
       doc.setDrawColor(148, 163, 184);
-      doc.rect(bx, sumY, boxW, 16, 'FD');
+      doc.rect(bx, sumY, boxW, 15, 'FD');
 
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(7.5);
+      doc.setFontSize(7.2);
       doc.setTextColor(100, 116, 139);
-      doc.text(lbl, bx + boxW / 2, sumY + 5.5, { align: 'center' });
+      doc.text(lbl, bx + boxW / 2, sumY + 5, { align: 'center' });
 
-      doc.setFontSize(10.5);
+      doc.setFontSize(10);
       if (i === 4) {
-        doc.setTextColor(student.result === 'Pass' ? 22 : 185, student.result === 'Pass' ? 101 : 28, student.result === 'Pass' ? 52 : 28);
+        doc.setTextColor(
+          student.result === 'Pass' ? 22 : 185,
+          student.result === 'Pass' ? 101 : 28,
+          student.result === 'Pass' ? 52 : 28
+        );
       } else {
         doc.setTextColor(15, 41, 77);
       }
-      doc.text(val, bx + boxW / 2, sumY + 12.2, { align: 'center' });
+      doc.text(val, bx + boxW / 2, sumY + 11.5, { align: 'center' });
     });
 
-    // Signature Footer
-    const signY = Math.max(sumY + 34, pageH - 34);
+    // Date on Right Side (above Signatures)
+    const dateY = sumY + 22;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(15, 41, 77);
+    doc.text(`Date: ${formatDisplayDate(getTodayISO())}`, pageW - margin, dateY, { align: 'right' });
+
+    // 3 Signatures Below Date (Teacher, Parent, Principal)
+    const signY = Math.min(Math.max(dateY + 15, pageH - 26), pageH - 21);
     doc.setDrawColor(71, 85, 105);
     doc.setLineWidth(0.35);
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9);
+    doc.setFontSize(8.5);
     doc.setTextColor(15, 23, 42);
 
-    doc.line(margin + 2, signY, margin + 54, signY);
-    doc.text("Class Teacher's Signature", margin + 28, signY + 5, { align: 'center' });
+    // 1. Class Teacher's Signature
+    doc.line(15, signY, 63, signY);
+    doc.text("Class Teacher's Signature", 39, signY + 4.8, { align: 'center' });
 
-    doc.setFont('helvetica', 'bold');
-    doc.text(formatDisplayDate(getTodayISO()), pageW / 2, signY - 2, { align: 'center' });
-    doc.setFont('helvetica', 'normal');
-    doc.line(pageW / 2 - 20, signY, pageW / 2 + 20, signY);
-    doc.text('Date', pageW / 2, signY + 5, { align: 'center' });
+    // 2. Parent's Signature
+    doc.line(81, signY, 129, signY);
+    doc.text("Parent's Signature", 105, signY + 4.8, { align: 'center' });
 
-    doc.line(pageW - margin - 54, signY, pageW - margin - 2, signY);
+    // 3. Principal's Signature
+    doc.line(147, signY, 195, signY);
     if (settings.principalName) {
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(8);
-      doc.text(settings.principalName, pageW - margin - 28, signY + 4.5, { align: 'center' });
+      doc.setFontSize(7.8);
+      doc.text(settings.principalName, 171, signY + 4.2, { align: 'center' });
       doc.setFont('helvetica', 'normal');
-      doc.setFontSize(9);
-      doc.text("Principal's Signature", pageW - margin - 28, signY + 9, { align: 'center' });
+      doc.setFontSize(8.5);
+      doc.text("Principal's Signature", 171, signY + 8.4, { align: 'center' });
     } else {
-      doc.text("Principal's Signature", pageW - margin - 28, signY + 5, { align: 'center' });
+      doc.text("Principal's Signature", 171, signY + 4.8, { align: 'center' });
     }
 
     const regFilePart = student.registerNumber ? `_${sanitizeFilePart(student.registerNumber)}` : '';
