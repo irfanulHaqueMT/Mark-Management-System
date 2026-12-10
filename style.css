@@ -1585,19 +1585,31 @@ input:disabled {
   color: var(--danger-text);
 }
 
+.report-date-row {
+  display: flex;
+  justify-content: flex-end;
+  font-size: 0.84rem;
+  color: var(--navy-900);
+  margin-top: 4px;
+}
+
+.report-date-row strong {
+  color: var(--navy-950);
+}
+
 .report-footer {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 1rem;
-  margin-top: 26px;
-  padding-top: 10px;
+  gap: 1.5rem;
+  margin-top: 16px;
+  padding-top: 6px;
   font-size: 0.82rem;
 }
 
-.rep-sign-col,
-.rep-date-col {
-  min-width: 145px;
+.rep-sign-col {
+  flex: 1 1 0;
+  min-width: 130px;
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -1606,21 +1618,15 @@ input:disabled {
 
 .rep-sign-line {
   width: 100%;
-  height: 30px;
+  max-width: 190px;
+  height: 28px;
   border-bottom: 1px solid #475569;
   margin-bottom: 5px;
 }
 
 .rep-principal-label {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   color: var(--navy-900);
-}
-
-.rep-date-col strong {
-  border-bottom: 1px solid #475569;
-  padding-bottom: 4px;
-  margin-bottom: 5px;
-  min-width: 115px;
 }
 
 /* ==========================================================================
@@ -2076,12 +2082,15 @@ input:disabled {
 
 @page {
   size: A4 portrait;
-  margin: 12mm;
+  margin: 8mm;
 }
 
 @media print {
+  html,
   body {
     background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   .no-print {
@@ -2101,5 +2110,90 @@ input:disabled {
     box-shadow: none !important;
     padding: 0 !important;
     max-width: none !important;
+    width: 100% !important;
+    max-height: 279mm !important;
+    overflow: hidden !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+
+  .report-border-frame {
+    padding: 12px 15px !important;
+    gap: 8px !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .report-header {
+    padding-bottom: 8px !important;
+    gap: 12px !important;
+  }
+
+  .report-logo-wrap {
+    width: 52px !important;
+    height: 52px !important;
+  }
+
+  .report-school-meta h2 {
+    font-size: 1.15rem !important;
+  }
+
+  .report-banner {
+    padding: 4px 10px !important;
+    font-size: 0.8rem !important;
+  }
+
+  .report-student-info {
+    padding: 7px 10px !important;
+    gap: 4px 12px !important;
+    font-size: 0.78rem !important;
+  }
+
+  .report-table-scroll {
+    overflow: visible !important;
+  }
+
+  .report-marks-table {
+    font-size: 0.76rem !important;
+  }
+
+  .report-marks-table th,
+  .report-marks-table td {
+    padding: 4px 6px !important;
+  }
+
+  .official-report-card.compact-report .report-marks-table {
+    font-size: 0.68rem !important;
+  }
+
+  .official-report-card.compact-report .report-marks-table th,
+  .official-report-card.compact-report .report-marks-table td {
+    padding: 2.5px 5px !important;
+  }
+
+  .rep-sum-box {
+    padding: 6px 4px !important;
+  }
+
+  .rep-sum-box strong {
+    font-size: 0.9rem !important;
+  }
+
+  .report-date-row {
+    font-size: 0.76rem !important;
+    margin-top: 2px !important;
+  }
+
+  .report-footer {
+    margin-top: 8px !important;
+    padding-top: 4px !important;
+    font-size: 0.74rem !important;
+    gap: 1rem !important;
+  }
+
+  .rep-sign-line {
+    height: 22px !important;
   }
 }
